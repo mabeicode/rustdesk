@@ -202,5 +202,7 @@ jobs:
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: mdesk-android-arm64
-          path: ./MDesk-${{ env.VERSION }}-arm64-v8a.apk
+          path: ./MDesk-${{ env.VERSION }}-arm64-v8a-${{ env.ABI_SUFFIX }}.apk
           overwrite: true
+          # 找不到文件必须红：v7 默认只 warning，会让"没产物"的一轮显示 success（2026-12-25 踩过）
+          if-no-files-found: error

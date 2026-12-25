@@ -16,6 +16,10 @@ env:
   VCPKG_COMMIT_ID: "9e593bb18ea69cc5095e012465dcd675a822ed0d"
   VCPKG_BINARY_SOURCES: "clear;x-gha,readwrite"
   VERSION: "1.5.5"
+  # 号段：--split-per-abi 给 arm64 加 +2000，所以 versionCode = build_number + 2000。
+  # 已用 73(→2073, r1) / 74(→2074, r2)；下次 ≥ 75。必须 ≥ 已装版本，否则系统判降级拒装。
+  BUILD_NUMBER: "74"
+  ABI_SUFFIX: "r2"
 
 jobs:
   generate-bridge:
@@ -186,9 +190,12 @@ jobs:
           cp ./target/aarch64-linux-android/release/liblibrustdesk.so \
             ./flutter/android/app/src/main/jniLibs/arm64-v8a/librustdesk.so
           pushd flutter
-          flutter build apk --release --target-platform android-arm64 --split-per-abi
+          flutter build apk --release \
+            --build-name="${{ env.VERSION }}" \
+            --build-number="${{ env.BUILD_NUMBER }}" \
+            --target-platform android-arm64 --split-per-abi
           mv build/app/outputs/flutter-apk/app-arm64-v8a-release.apk \
-            ../MDesk-${{ env.VERSION }}-arm64-v8a.apk
+            ../MDesk-${{ env.VERSION }}-arm64-v8a-${{ env.ABI_SUFFIX }}.apk
           popd
 
       - name: Upload artifact
